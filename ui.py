@@ -6,7 +6,7 @@ from app.ingest import IngestError
 from app.profile import md_escape as esc
 from app.workspace import Workspace
 
-st.set_page_config(page_title="ResearchGraph AI", layout="wide")
+st.set_page_config(page_title="ReadSmart AI",   page_icon="📚", layout="wide")
 
 
 @st.cache_resource
