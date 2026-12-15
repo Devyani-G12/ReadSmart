@@ -1,116 +1,232 @@
-# ResearchGraph AI
+# ReadSmart – Explainable AI Research Assistant
 
-This is my project for an explainable research assistant. You upload research papers
-as PDFs, ask a question, and it answers using only those papers. Every answer shows
-which document and page it came from, and if the papers don't have enough information
-it says so instead of making something up.
+**ReadSmart** is an AI-powered research assistant that helps users explore academic research papers through intelligent question answering. It combines Retrieval-Augmented Generation (RAG), Knowledge Graphs, and LangGraph to generate evidence-based answers with document-level and page-level citations.
 
-I built it to learn about RAG, knowledge graphs and how to make AI answers more
-trustworthy.
+Unlike conventional AI chatbots, ReadSmart answers questions using the uploaded research papers and refuses to generate answers when sufficient supporting evidence is unavailable.
 
-## How it works
+## Key Features
 
+- **PDF-Based Research:** Upload academic research papers and query their contents.
+- **Retrieval-Augmented Generation (RAG):** Retrieves relevant passages using semantic similarity.
+- **Knowledge Graph Integration:** Extracts concepts and relationships to enhance contextual understanding.
+- **Explainable Answers:** Provides document references and page numbers for retrieved evidence.
+- **Hallucination Prevention:** Checks generated answers against retrieved source passages.
+- **Confidence Scoring:** Combines retrieval similarity and sentence-level evidence support.
+- **Intelligent Refusal:** Abstains from answering when the available research does not sufficiently support a response.
+- **Research Evaluation:** Evaluates retrieval performance, answer accuracy, and abstention accuracy.
+- **REST API:** Provides endpoints for document uploads, queries, document listing, and graph access.
+
+## System Architecture
+
+```text
+              RESEARCH PAPER (PDF)
+                       |
+                       v
+                 PDF PROCESSING
+                       |
+                       v
+                 TEXT EXTRACTION
+                       |
+                       v
+                 CHUNKING
+                       |
+              +--------+--------+
+              |                 |
+              v                 v
+         EMBEDDINGS       KNOWLEDGE GRAPH
+              |                 |
+              v                 v
+           ChromaDB          NetworkX
+              |                 |
+              +--------+--------+
+                       |
+                       v
+                USER QUESTION
+                       |
+                       v
+               SEMANTIC RETRIEVAL
+                       |
+                       v
+               GRAPH ENRICHMENT
+                       |
+                       v
+                LANGGRAPH AGENT
+                       |
+                       v
+               ANSWER VERIFICATION
+                       |
+              +--------+--------+
+              |                 |
+              v                 v
+        SUPPORTED ANSWER    REFUSAL
+              |
+              v
+       PAGE-LEVEL CITATIONS
 ```
-PDF -> pages -> chunks -> embeddings -> ChromaDB
-                  |
-                  +-> concepts and relations -> knowledge graph (NetworkX)
 
-question -> retrieve -> add graph facts -> draft answer -> check it -> answer + citations
-                                                              |
-                                                              +-> refuse if not supported
+## How It Works
+
+1. **Document Ingestion:** Uploaded PDFs are processed, and text is extracted page by page.
+2. **Text Chunking:** Extracted content is divided into overlapping chunks while preserving page metadata.
+3. **Vector Embeddings:** Text chunks are converted into embeddings and stored in ChromaDB.
+4. **Knowledge Graph Construction:** Concepts and relationships are extracted and represented using NetworkX.
+5. **Question Retrieval:** Relevant passages are retrieved through semantic similarity search.
+6. **Graph Enrichment:** Related graph information is added to the retrieved context.
+7. **Answer Generation:** A LangGraph-based agent generates a response using the available evidence.
+8. **Answer Verification:** Each generated sentence is checked against retrieved source passages.
+9. **Evidence-Based Response:** The system provides a supported answer with citations or refuses when the evidence is insufficient.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| AI Architecture | Retrieval-Augmented Generation (RAG) |
+| Agent Framework | LangGraph |
+| Vector Database | ChromaDB |
+| Knowledge Graph | NetworkX |
+| Embeddings | Sentence Transformers |
+| Backend API | FastAPI |
+| Frontend | Streamlit |
+| PDF Processing | PDF text extraction libraries |
+| LLM Integration | OpenAI API (Optional) |
+
+## Project Structure
+
+```text
+ReadSmart/
+│
+├── app/
+│   ├── __init__.py
+│   ├── agent.py
+│   ├── api.py
+│   ├── audit.py
+│   ├── config.py
+│   ├── diagrams.py
+│   ├── evaluate.py
+│   ├── graph.py
+│   ├── ingest.py
+│   ├── llm.py
+│   ├── profile.py
+│   ├── store.py
+│   └── workspace.py
+│
+├── eval/
+│   └── questions.json
+│
+├── requirements.txt
+├── ui.py
+├── README.md
+└── .gitignore
 ```
 
-1. The PDF is split into small overlapping chunks and I keep the page number for each.
-2. Each chunk is turned into an embedding and stored in ChromaDB.
-3. At the same time, concepts and the links between them are pulled out and saved
-   as a graph.
-4. When you ask a question, the agent finds the closest chunks, adds related facts
-   from the graph, and writes a draft answer. The agent is built with LangGraph.
-5. The last step checks the draft. Each sentence is compared to the retrieved text.
-   If too few sentences are backed up by the sources, the app refuses to answer.
+## Installation and Usage
 
-The confidence score is half the best retrieval similarity and half the share of
-sentences that were supported. The cutoff values are in `app/config.py`.
+**Requirements**
+- Python 3.10–3.12
+- pip
+- Git
 
-## Setup
-
-You need Python 3.10 to 3.12.
+**1. Clone the repository**
 
 ```bash
-python -m venv .rg_env
+git clone https://github.com/Devyani-G12/ReadSmart.git
+cd ReadSmart
 ```
 
-Activate it:
-
-- Windows: `.rg_env\Scripts\Activate.ps1`
-- Mac/Linux: `source .rg_env/bin/activate`
-
-Then install and run:
+**2. Install dependencies**
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env
+```
+
+**3. Configure API credentials (Optional)**
+
+Create a `.env` file in the project root and add your OpenAI API key:
+
+```env
+OPENAI_API_KEY=your_api_key_here
+```
+
+Never commit API keys or secret credentials to GitHub.
+
+**4. Launch the application**
+
+```bash
 streamlit run ui.py
 ```
 
-On Windows use `copy` instead of `cp`. The first run takes a bit longer because the
-embedding model has to download.
+The application will be available through the local Streamlit URL displayed in the terminal.
 
-`.env` is where you can put an OpenAI key (`OPENAI_API_KEY`). It's optional. Without
-a key the app still works, but it just returns the most relevant sentences from the
-papers instead of writing a full answer, and the graph is built from words that show
-up together in a sentence.
+## REST API
 
-There is also a REST API if you want to test it without the UI:
+ReadSmart also provides a FastAPI backend.
+
+Start the API server:
 
 ```bash
 uvicorn app.api:app --reload
 ```
 
-Endpoints: `/upload`, `/ask`, `/documents`, `/graph`. Docs are at
-http://localhost:8000/docs.
+Interactive API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### Available Endpoints
+
+| Endpoint | Function |
+|---|---|
+| `/upload` | Upload research papers |
+| `/ask` | Ask questions about uploaded papers |
+| `/documents` | Retrieve uploaded document information |
+| `/graph` | Access knowledge graph information |
 
 ## Evaluation
 
-Put questions about your own papers in `eval/questions.json`. Add some that the papers
-can't answer, to test the refusal. Then run:
+ReadSmart includes an evaluation module to measure retrieval quality, answer correctness, and refusal performance.
+
+Add evaluation questions to:
+
+```text
+eval/questions.json
+```
+
+Run the evaluation:
 
 ```bash
 python -m app.evaluate eval/questions.json
 ```
 
-It prints four numbers:
+### Evaluation Metrics
 
-- **hit@5**: how often a correct passage is in the top 5 results
-- **MRR**: how high the first correct passage ranks
-- **answer accuracy**: how often answerable questions got a correct answer
-- **abstention accuracy**: how often unanswerable questions were refused
-
-I changed the thresholds in `config.py` after looking at these numbers.
-
-## Files
-
-| File | What it does |
+| Metric | Description |
 |---|---|
-| `app/ingest.py` | reads PDFs and makes chunks |
-| `app/store.py` | embeddings and search in ChromaDB |
-| `app/graph.py` | builds the knowledge graph |
-| `app/agent.py` | the LangGraph agent |
-| `app/evaluate.py` | evaluation script |
-| `app/api.py` | FastAPI backend |
-| `ui.py` | Streamlit interface |
+| Hit@5 | Measures whether a relevant passage appears in the top five retrieved results. |
+| MRR | Measures the ranking position of the first relevant result. |
+| Answer Accuracy | Measures correctness on answerable questions. |
+| Abstention Accuracy | Measures whether unsupported questions are correctly refused. |
 
 ## Limitations
 
-- Only works with PDFs that have real text. Scanned PDFs need OCR, which I didn't add.
-- Without an LLM key, the graph is pretty rough and answers are just extracted sentences.
-- The graph is stored in NetworkX and saved as a JSON file. Neo4j would be better for
-  a bigger project.
-- The thresholds were tuned on a small set of papers, so they may need changing.
+- Currently supports text-based PDFs; scanned documents require OCR.
+- Knowledge graph extraction without an LLM relies on sentence-level word co-occurrence and is less semantically accurate.
+- NetworkX is used for graph storage; Neo4j could support larger-scale graph operations.
+- Confidence thresholds are configurable and require further evaluation on larger datasets.
+- Evaluation results depend on the quality and coverage of the test questions.
 
-## Ideas for later
+## Future Enhancements
 
-- Add Neo4j for the graph
-- OCR for scanned papers
-- Show the graph with clickable nodes
-- Try RAGAS for the evaluation
+- Integrate Neo4j for scalable knowledge graph storage.
+- Add OCR support for scanned research papers.
+- Introduce interactive knowledge graph visualization.
+- Integrate RAGAS for advanced RAG evaluation.
+- Improve evidence verification and confidence calibration.
+- Support larger research collections and multi-document reasoning.
+
+## Project Objective
+
+ReadSmart aims to make AI-assisted academic research more transparent, explainable, and trustworthy by ensuring that generated answers remain grounded in verifiable research evidence.
+
+**Research smarter. Verify every answer.**
