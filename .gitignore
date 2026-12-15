@@ -1,0 +1,29 @@
+# Environment variables
+.env
+.env.*
+
+# Python virtual environment
+rg_env/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# ChromaDB
+data/chroma/
+
+# Uploaded PDFs
+data/uploads/
+
+# Knowledge graph
+data/graph.json
+
+# IDE
+.vscode/
+# Generated audit history
+data/audit.jsonl
+
+# Generated profiles
+data/profiles/

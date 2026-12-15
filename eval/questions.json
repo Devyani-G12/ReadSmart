@@ -1,0 +1,4 @@
+[
+  {"question": "Replace with a question your uploaded paper answers", "keywords": ["keyword from the paper"], "answerable": true},
+  {"question": "What is the capital of Australia?", "keywords": [], "answerable": false}
+]
