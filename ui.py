@@ -26,8 +26,8 @@ def bullets(items):
 ws = get_ws()
 docs = ws.documents()
 
-st.title("ResearchGraph AI")
-st.caption("Ask questions across your papers. Every answer is cited, scored, and withheld if the evidence is weak.")
+st.title("ReadSmart AI")
+st.caption("Your Explainable AI Research Assistant")
 
 with st.sidebar:
     st.header("Documents")
