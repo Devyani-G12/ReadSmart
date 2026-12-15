@@ -2,7 +2,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 from .workspace import IngestError, Workspace
 
-app = FastAPI(title="ResearchGraph AI")
+app = FastAPI(title="ReadSmart AI")
 ws = Workspace()
 
 
