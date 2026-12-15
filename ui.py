@@ -23,7 +23,7 @@ def bullets(items):
         st.markdown(f"- {esc(it['text'])} (p.{it['page']})")
 
 
-ws = get_ws()
+ws = get_ws() 
 docs = ws.documents()
 
 st.title("ReadSmart AI")
